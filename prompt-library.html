@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Public Health Research Prompt Library</title>
+<style>
+  :root{
+    --navy:#0B2545;
+    --navy-deep:#081b34;
+    --teal:#127475;
+    --amber:#D98E04;
+    --paper:#F7F5F0;
+    --ink:#16232E;
+    --line:#DDD8CC;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Source Sans Pro', 'Segoe UI', Arial, sans-serif;
+    line-height:1.6;
+  }
+  h1,h2,h3{
+    font-family:'Georgia','Iowan Old Style', serif;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    color:var(--navy);
+  }
+  code, .mono{
+    font-family:'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+  a{color:var(--teal);}
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color:#EDEFF4;
+    padding:64px 24px 56px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute;
+    right:-120px; top:-120px;
+    width:400px; height:400px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(217,142,4,0.18), transparent 70%);
+  }
+  .hero-inner{max-width:980px; margin:0 auto; position:relative;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--amber); font-weight:600; margin-bottom:18px;
+  }
+  .eyebrow::before{content:"◆"; font-size:10px;}
+  .hero h1{
+    color:#fff; font-size:clamp(30px,4.2vw,46px); margin:0 0 14px; line-height:1.12;
+  }
+  .hero p.lead{
+    color:#C9D2E0; font-size:17px; max-width:640px; margin:0 0 30px;
+  }
+  .hero-stats{display:flex; gap:32px; flex-wrap:wrap; margin-top:8px;}
+  .stat{border-left:2px solid var(--amber); padding-left:14px;}
+  .stat .num{font-family:Georgia,serif; font-size:24px; color:#fff; font-weight:700;}
+  .stat .lbl{font-size:12.5px; color:#9FAFC6; text-transform:uppercase; letter-spacing:0.06em;}
+
+  /* NAV */
+  .track-nav{
+    max-width:980px; margin:-30px auto 0; padding:0 24px; position:relative; z-index:2;
+  }
+  .track-tabs{
+    display:flex; background:var(--card); border-radius:14px; box-shadow:0 12px 30px rgba(11,37,69,0.14);
+    overflow:hidden; border:1px solid var(--line);
+  }
+  .track-tab{
+    flex:1; padding:18px 14px; text-align:center; cursor:pointer; border:none; background:transparent;
+    font-family:inherit; font-size:14.5px; font-weight:600; color:#6B7686; transition:all .2s ease;
+    border-right:1px solid var(--line);
+  }
+  .track-tab:last-child{border-right:none;}
+  .track-tab .tag{display:block; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; opacity:.65; margin-top:3px;}
+  .track-tab.active{background:var(--navy); color:#fff;}
+  .track-tab.active .tag{opacity:.8; color:var(--amber);}
+  .track-tab:hover:not(.active){background:#F0EEE7; color:var(--navy);}
+
+  /* MAIN CONTENT */
+  main{max-width:980px; margin:0 auto; padding:48px 24px 40px;}
+
+  .quickstart{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-bottom:44px;
+  }
+  .qs-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 20px 18px;
+  }
+  .qs-card .step{
+    display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px;
+    background:var(--teal); color:#fff; border-radius:50%; font-size:13px; font-weight:700; margin-bottom:10px;
+  }
+  .qs-card h3{font-size:15.5px; margin:0 0 6px;}
+  .qs-card p{font-size:13.8px; color:#586372; margin:0;}
+
+  .output-banner{
+    background:#EAF3F1; border:1px solid #BFE0DA; border-radius:12px; padding:22px 26px; margin-bottom:44px;
+  }
+  .output-banner h3{font-size:16px; margin:0 0 10px; color:var(--teal); display:flex; align-items:center; gap:8px;}
+  .output-banner h3::before{content:"✓"; background:var(--teal); color:#fff; width:20px; height:20px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px;}
+  .output-banner ul{margin:0; padding-left:20px; columns:2; column-gap:32px; font-size:14px; color:#374250;}
+  .output-banner li{margin-bottom:6px; break-inside:avoid;}
+
+  .track-panel{display:none;}
+  .track-panel.active{display:block; animation:fadeIn .35s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .panel-head{
+    display:flex; align-items:flex-start; gap:16px; margin-bottom:28px; padding-bottom:22px; border-bottom:2px solid var(--line);
+  }
+  .panel-icon{
+    width:48px; height:48px; border-radius:10px; background:var(--navy); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0;
+  }
+  .panel-head h2{font-size:24px; margin:0 0 6px;}
+  .panel-head p{margin:0; color:#586372; font-size:14.5px;}
+
+  .section-label{
+    font-size:12px; text-transform:uppercase; letter-spacing:.1em; font-weight:700; color:var(--teal);
+    margin:32px 0 14px;
+  }
+
+  .extract-list{list-style:none; margin:0; padding:0;}
+  .extract-list li{
+    display:flex; gap:12px; padding:10px 0; border-bottom:1px dashed var(--line); font-size:14.5px; color:#374250;
+  }
+  .extract-list li .n{color:var(--amber); font-weight:700; font-family:Georgia,serif; flex-shrink:0;}
+
+  .table-wrap{overflow-x:auto; margin:14px 0 8px; border:1px solid var(--line); border-radius:10px;}
+  table.output-format{width:100%; border-collapse:collapse; font-size:13px;}
+  table.output-format th{
+    background:var(--navy); color:#fff; padding:10px 12px; text-align:left; font-weight:600; white-space:nowrap;
+  }
+  table.output-format td{padding:10px 12px; border-top:1px solid var(--line); color:#586372;}
+
+  .summary-chips{display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 8px;}
+  .chip{
+    background:#FBF3E3; border:1px solid #EAD6A6; color:#8A5B00; font-size:13px; padding:7px 14px; border-radius:20px; font-weight:600;
+  }
+
+  .prompt-box{
+    background:var(--navy-deep); border-radius:12px; padding:22px 22px 18px; margin-top:22px; position:relative;
+  }
+  .prompt-box-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  .prompt-box-head span{color:var(--amber); font-size:12px; text-transform:uppercase; letter-spacing:.1em; font-weight:700;}
+  .copy-btn{
+    background:var(--teal); color:#fff; border:none; padding:8px 16px; border-radius:7px; font-size:13px;
+    font-weight:600; cursor:pointer; font-family:inherit; transition:background .2s;
+  }
+  .copy-btn:hover{background:#0f5f60;}
+  .copy-btn.copied{background:#3C9D5C;}
+  .prompt-text{
+    color:#D7DEE9; font-size:13.4px; line-height:1.7; white-space:pre-wrap; max-height:340px; overflow-y:auto;
+    padding-right:6px;
+  }
+  .prompt-text::-webkit-scrollbar{width:6px;}
+  .prompt-text::-webkit-scrollbar-thumb{background:#2b4666; border-radius:6px;}
+
+  /* FOOTER */
+  footer{
+    background:var(--navy); color:#C9D2E0; padding:44px 24px 32px; margin-top:20px;
+  }
+  .footer-inner{max-width:980px; margin:0 auto; display:flex; justify-content:space-between; flex-wrap:wrap; gap:28px;}
+  .footer-brand h3{color:#fff; margin:0 0 6px; font-size:19px;}
+  .footer-brand .role{color:var(--amber); font-size:13px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; margin-bottom:12px; display:block;}
+  .footer-brand p{max-width:420px; font-size:13.8px; color:#9FAFC6; margin:0;}
+  .footer-contact{display:flex; flex-direction:column; gap:10px; font-size:14px;}
+  .footer-contact a{color:#EDEFF4; text-decoration:none;}
+  .footer-contact a:hover{color:var(--amber);}
+  .footer-contact .row{display:flex; align-items:center; gap:10px;}
+  .footer-contact .ico{
+    width:30px; height:30px; border-radius:8px; background:rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;
+  }
+  .footer-bottom{
+    max-width:980px; margin:32px auto 0; padding-top:20px; border-top:1px solid rgba(255,255,255,0.12);
+    font-size:12.5px; color:#7488A6; text-align:center;
+  }
+
+  @media (max-width:720px){
+    .quickstart{grid-template-columns:1fr;}
+    .track-tabs{flex-direction:column;}
+    .track-tab{border-right:none; border-bottom:1px solid var(--line);}
+    .output-banner ul{columns:1;}
+    .footer-inner{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Research Synthesis Toolkit · 2025–2026</div>
+    <h1>Public Health Research<br>Prompt Library</h1>
+    <p class="lead">A curated set of structured prompts for synthesizing Public Health literature published in 2025–2026, with dedicated workflows for Global, DHS, and BDHS-based studies.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="num">3</div><div class="lbl">Research Tracks</div></div>
+      <div class="stat"><div class="num">2025–26</div><div class="lbl">Coverage Window</div></div>
+      <div class="stat"><div class="num">20–30</div><div class="lbl">Novel Topics Generated</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="track-nav">
+  <div class="track-tabs">
+    <button class="track-tab active" data-track="global">Global<span class="tag">All Sources</span></button>
+    <button class="track-tab" data-track="dhs">DHS<span class="tag">Multi-Country</span></button>
+    <button class="track-tab" data-track="bdhs">BDHS<span class="tag">Bangladesh</span></button>
+  </div>
+</div>
+
+<main>
+
+  <div class="quickstart">
+    <div class="qs-card">
+      <div class="step">1</div>
+      <h3>Choose a track</h3>
+      <p>Select Global, DHS, or BDHS above depending on your data source.</p>
+    </div>
+    <div class="qs-card">
+      <div class="step">2</div>
+      <h3>Copy the prompt</h3>
+      <p>Open the copy-ready prompt box and copy it in full.</p>
+    </div>
+    <div class="qs-card">
+      <div class="step">3</div>
+      <h3>Structure your output</h3>
+      <p>Use the output table format to organize your synthesized results.</p>
+    </div>
+  </div>
+
+  <div class="output-banner">
+    <h3>What you'll get</h3>
+    <ul>
+      <li>Theme-based synthesis, 2025–2026 only</li>
+      <li>Common methodologies, study designs, data sources, tools</li>
+      <li>Frequently used statistical models, incl. spatial / ML</li>
+      <li>Clear research gaps and future directions</li>
+      <li>Evidence for every statement — first author, year, link</li>
+      <li>Results formatted as ready-to-use tables</li>
+    </ul>
+  </div>
+
+  <!-- GLOBAL PANEL -->
+  <section class="track-panel active" id="panel-global">
+    <div class="panel-head">
+      <div class="panel-icon">🌍</div>
+      <div>
+        <h2>Global Prompt</h2>
+        <p>Analyze research trends in Public Health for 2025–2026 across all data sources and study types.</p>
+      </div>
+    </div>
+
+    <div class="section-label">Requirements</div>
+    <ul class="extract-list">
+      <li><span class="n">01</span>Identify major themes and emerging topics</li>
+      <li><span class="n">02</span>Summarize commonly used methodologies and analytical tools</li>
+      <li><span class="n">03</span>Report frequent study designs and data sources</li>
+      <li><span class="n">04</span>Group publications by theme and summarize key findings</li>
+      <li><span class="n">05</span>Highlight research gaps and propose future research directions</li>
+      <li><span class="n">06</span>Provide citations for every statement — first author, year, link</li>
+      <li><span class="n">07</span>Include only publications from 2025–2026</li>
+    </ul>
+
+    <div class="section-label">Output Table Format</div>
+    <div class="table-wrap">
+      <table class="output-format">
+        <thead><tr><th>Research Theme</th><th>Common Methodology</th><th>Study Design</th><th>Data Source</th><th>Key Findings</th><th>Research Gap</th><th>Supporting Publication</th></tr></thead>
+      </table>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-box-head"><span>Copy-Ready Prompt</span><button class="copy-btn" onclick="copyPrompt('global', this)">Copy prompt</button></div>
+      <div class="prompt-text" id="global-prompt">Analyze the research trends in Public Health for 2025–2026 based on recent scientific publications.
+
+Please identify:
+The major research themes and emerging topics.
+The most commonly used research methodologies (e.g., cross-sectional studies, cohort studies, randomized controlled trials, qualitative research, mixed methods, systematic reviews, meta-analyses, machine learning, AI-based approaches, implementation research, etc.).
+The study designs, data sources, statistical techniques, and analytical tools frequently used.
+Group similar publications by research theme and summarize the main findings for each group.
+Highlight research gaps and suggest potential future research directions.
+For each statement, cite the supporting publication with the first author, publication year, and a link to the publication.
+Focus only on publications from 2025–2026.
+Present the results in a table with the following columns: Research Theme | Common Methodology | Study Design | Data Source | Key Findings | Research Gap | Supporting Publication.
+Conclude with an overall summary of the current research landscape in Public Health. Also include statistical analysis models</div>
+    </div>
+  </section>
+
+  <!-- DHS PANEL -->
+  <section class="track-panel" id="panel-dhs">
+    <div class="panel-head">
+      <div class="panel-icon">📊</div>
+      <div>
+        <h2>DHS Prompt</h2>
+        <p>Analyze public health research trends using Demographic and Health Survey (DHS) data from 2025–2026 publications.</p>
+      </div>
+    </div>
+
+    <div class="section-label">What to Extract</div>
+    <ul class="extract-list">
+      <li><span class="n">01</span>Major research themes — maternal &amp; child health, nutrition, FP/RH, NCDs, infectious diseases, inequalities, WASH, mental health, adolescents, service utilization, GBV</li>
+      <li><span class="n">02</span>Common DHS datasets — single-country, pooled/multi-country, DHS Phase VIII, etc.</li>
+      <li><span class="n">03</span>Study designs — cross-sectional, repeated cross-sectional, multilevel, ecological, comparative, spatial</li>
+      <li><span class="n">04</span>Statistical models — logistic, multilevel mixed-effects, Poisson/NB, Cox, GLM/GEE, Bayesian, SEM, spatial methods, ML if reported</li>
+      <li><span class="n">05</span>Software/tools — Stata, R, SPSS, ArcGIS/QGIS, SaTScan, Python</li>
+      <li><span class="n">06</span>Group publications by theme and summarize findings</li>
+      <li><span class="n">07</span>Explain methodological trends — why specific models fit DHS data</li>
+      <li><span class="n">08</span>Research gaps and future priorities suitable for DHS</li>
+      <li><span class="n">09</span>Citations for every statement — first author, year, link</li>
+      <li><span class="n">10</span>Only 2025–2026 publications</li>
+    </ul>
+
+    <div class="section-label">Output Table Format</div>
+    <div class="table-wrap">
+      <table class="output-format">
+        <thead><tr><th>Research Theme</th><th>DHS Dataset</th><th>Study Design</th><th>Statistical Model</th><th>Software</th><th>Key Findings</th><th>Research Gap</th><th>Supporting Publication</th></tr></thead>
+      </table>
+    </div>
+
+    <div class="section-label">Required Summary Outputs</div>
+    <div class="summary-chips">
+      <span class="chip">Overall DHS trends 2025–26</span>
+      <span class="chip">Top 10 statistical models</span>
+      <span class="chip">Top 10 public health topics</span>
+      <span class="chip">Master's / PhD dissertation ideas</span>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-box-head"><span>Copy-Ready Prompt</span><button class="copy-btn" onclick="copyPrompt('dhs', this)">Copy prompt</button></div>
+      <div class="prompt-text" id="dhs-prompt">Analyze the research trends in Public Health using Demographic and Health Survey (DHS) data based on scientific publications published during 2025–2026.
+
+Please identify:
+1. The major research themes (e.g., maternal health, child health, nutrition, family planning, reproductive health, non-communicable diseases, infectious diseases, health inequalities, WASH, mental health, adolescent health, health service utilization, gender-based violence).
+2. The most commonly used DHS datasets (country-specific DHS, pooled DHS, DHS Phase VIII, multi-country DHS).
+3. The most frequently used study designs (cross-sectional, repeated cross-sectional, multilevel analysis, ecological analysis, comparative studies, spatial analysis).
+4. The statistical analysis models commonly applied, including but not limited to:
+- Binary Logistic Regression
+- Multivariable Logistic Regression
+- Multilevel Mixed-Effects Logistic Regression
+- Multinomial Logistic Regression
+- Poisson Regression
+- Negative Binomial Regression
+- Cox Proportional Hazards Model (where applicable)
+- Generalized Linear Models (GLM)
+- Generalized Estimating Equations (GEE)
+- Bayesian Models
+- Structural Equation Modeling (SEM)
+- Spatial Autocorrelation (Global Moran's I)
+- Hot Spot Analysis (Getis-Ord Gi*)
+- Spatial Scan Statistics (SaTScan)
+- Geographically Weighted Regression (GWR)
+- Ordinary Least Squares (OLS)
+- Machine Learning approaches (Random Forest, XGBoost, Decision Trees, Neural Networks) if used.
+5. The software and analytical tools most frequently reported (Stata, R, SPSS, ArcGIS, QGIS, SaTScan, Python).
+6. Group the publications according to research themes and summarize the main findings for each group.
+7. Identify methodological trends and explain why researchers selected specific statistical models for DHS data.
+8. Highlight the major research gaps and recommend future research priorities using DHS datasets.
+9. For every statement, cite the supporting publication with the first author, publication year, and a link to the publication.
+10. Include only publications from 2025–2026.
+11. Present the findings in a table with the following columns:
+Research Theme | DHS Dataset | Study Design | Statistical Model | Software | Key Findings | Research Gap | Supporting Publication
+
+Conclude with:
+- The overall research trends in DHS-based public health research during 2025–2026.
+- The top 10 most frequently used statistical models.
+- The top 10 most common public health topics analyzed using DHS data.
+- Recommendations for future DHS-based research suitable for Master's and PhD dissertations.</div>
+    </div>
+  </section>
+
+  <!-- BDHS PANEL -->
+  <section class="track-panel" id="panel-bdhs">
+    <div class="panel-head">
+      <div class="panel-icon">🇧🇩</div>
+      <div>
+        <h2>BDHS Prompt</h2>
+        <p>Analyze public health research trends using Bangladesh Demographic and Health Survey (BDHS) data from 2025–2026 publications.</p>
+      </div>
+    </div>
+
+    <div class="section-label">What to Extract</div>
+    <ul class="extract-list">
+      <li><span class="n">01</span>Major themes — maternal/child health, nutrition, FP/RH, NCDs, mental health, adolescent health, WASH, service utilization, GBV, aging, disability, inequalities</li>
+      <li><span class="n">02</span>Most used BDHS waves — 2011, 2014, 2017–18, 2022, pooled</li>
+      <li><span class="n">03</span>Study designs — cross-sectional, repeated cross-sectional, pooled, multilevel, comparative, trend, spatial</li>
+      <li><span class="n">04</span>Statistical models — weighted descriptives, chi-square, logistic variants, multilevel, ordinal/multinomial, Poisson/NB, Cox, GLM/GEE, Bayesian, SEM, PSM, mediation/moderation, spatial, ML</li>
+      <li><span class="n">05</span>Tools — Stata, R, SPSS, SAS, Python, ArcGIS/QGIS, SaTScan</li>
+      <li><span class="n">06</span>How weights, clustering, and stratification were handled</li>
+      <li><span class="n">07</span>Research gaps and underexplored topics</li>
+      <li><span class="n">08</span>20–30 novel and feasible research topics using BDHS 2022 — RQ, outcome, exposures, model, significance</li>
+      <li><span class="n">09</span>Citations for every statement — first author, year, link</li>
+      <li><span class="n">10</span>Only 2025–2026 publications</li>
+    </ul>
+
+    <div class="section-label">Output Table Format</div>
+    <div class="table-wrap">
+      <table class="output-format">
+        <thead><tr><th>Research Theme</th><th>BDHS Dataset</th><th>Outcome Variable</th><th>Study Design</th><th>Statistical Model</th><th>Software</th><th>Key Findings</th><th>Research Gap</th><th>Supporting Publication</th></tr></thead>
+      </table>
+    </div>
+
+    <div class="section-label">Required Summary Outputs</div>
+    <div class="summary-chips">
+      <span class="chip">Overall BDHS trends 2025–26</span>
+      <span class="chip">Top 10 statistical models</span>
+      <span class="chip">Top 10 studied topics</span>
+      <span class="chip">Top 10 underexplored areas</span>
+      <span class="chip">MPhil / PhD recommendations</span>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-box-head"><span>Copy-Ready Prompt</span><button class="copy-btn" onclick="copyPrompt('bdhs', this)">Copy prompt</button></div>
+      <div class="prompt-text" id="bdhs-prompt">Analyze the research trends in Public Health using Bangladesh Demographic and Health Survey (BDHS) data based on scientific publications published during 2025–2026.
+
+Please identify:
+The major research themes (e.g., maternal health, child health, nutrition, family planning, reproductive health, non-communicable diseases, mental health, adolescent health, WASH, health service utilization, gender-based violence, aging, disability, health inequalities).
+The most commonly used BDHS datasets (e.g., BDHS 2011, 2014, 2017–18, 2022, pooled BDHS datasets).
+The most frequently used study designs (cross-sectional, repeated cross-sectional, pooled analysis, multilevel analysis, comparative analysis, trend analysis, spatial analysis).
+The statistical analysis models most commonly applied, including:
+Descriptive and weighted analysis
+Chi-square test
+Binary Logistic Regression
+Multivariable Logistic Regression
+Multilevel Mixed-Effects Logistic Regression
+Multinomial Logistic Regression
+Ordinal Logistic Regression
+Poisson Regression
+Negative Binomial Regression
+Cox Proportional Hazards Model (if applicable)
+Generalized Linear Models (GLM)
+Generalized Estimating Equations (GEE)
+Bayesian Models
+Structural Equation Modeling (SEM)
+Propensity Score Matching (PSM)
+Mediation and Moderation Analysis
+Spatial Autocorrelation (Global Moran's I)
+Hot Spot Analysis (Getis-Ord Gi*)
+Spatial Scan Statistics (SaTScan)
+Geographically Weighted Regression (GWR)
+Ordinary Least Squares (OLS)
+Machine Learning methods (Random Forest, XGBoost, Decision Tree, Support Vector Machine, Neural Networks), if reported.
+The software and analytical tools most frequently reported (Stata, R, SPSS, SAS, Python, ArcGIS, QGIS, SaTScan).
+Group the publications according to research themes and summarize the major findings for each group.
+Identify methodological trends, including why researchers selected specific statistical models for BDHS data and how sampling weights, clustering, and stratification were handled.
+Highlight research gaps, underexplored public health topics, and methodological limitations in BDHS-based studies.
+Recommend 20–30 novel and feasible research topics using the BDHS 2022 dataset, indicating:
+Research question
+Outcome variable
+Exposure variables
+Appropriate statistical model
+Expected public health significance
+For every statement, cite the supporting publication with the first author, publication year, and a link to the publication.
+Include only publications from 2025–2026.
+Present the findings in a table with the following columns:
+Research Theme | BDHS Dataset | Outcome Variable | Study Design | Statistical Model | Software | Key Findings | Research Gap | Supporting Publication
+Finally, provide:
+An overall summary of BDHS-based public health research trends (2025–2026).
+The Top 10 most frequently used statistical models.
+The Top 10 most commonly studied public health topics.
+The Top 10 underexplored BDHS research areas.
+Recommendations for Master's, MPhil, and PhD research using the BDHS 2022 dataset.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="role">Freelance Data Analyst</span>
+      <h3>Md Sakawat Hossain</h3>
+      <p>MSc Statistics researcher specializing in computational epidemiology and public health biostatistics. Helping researchers and students with data analysis, thesis support, and project consulting.</p>
+    </div>
+    <div class="footer-contact">
+      <div class="row"><div class="ico">📞</div><a href="tel:+8801712921535">+880 1712-921535</a></div>
+      <div class="row"><div class="ico">✉️</div><a href="mailto:mdsakawathossain35@gmail.com">mdsakawathossain35@gmail.com</a></div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Md Sakawat Hossain · Public Health Research Prompt Library</div>
+</footer>
+
+<script>
+  const tabs = document.querySelectorAll('.track-tab');
+  const panels = document.querySelectorAll('.track-panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.track).classList.add('active');
+    });
+  });
+
+  function copyPrompt(id, btn){
+    const text = document.getElementById(id + '-prompt').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.innerText;
+      btn.innerText = 'Copied ✓';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.innerText = original; btn.classList.remove('copied'); }, 1800);
+    });
+  }
+</script>
+
+</body>
+</html>
